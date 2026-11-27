@@ -23,8 +23,8 @@ REL_TOL, ABS_TOL = 0.02, 0.002
 # matching breaks floating-point ties differently across machines, which moves the largest
 # |SMD| in the third decimal while every level stays far below 0.1.
 CEILINGS = {"module1_causal.max_abs_smd_after": 0.1}
-# Coverage over 30 test days moves in steps of 1/30.
-ABS_TOLERANCES = {"module3_forecast.prophet_interval_coverage": 1 / 30 + 1e-9}
+# Coverage over 30 test days moves in steps of 1/30 (0.0333, stored rounded to 6 decimals).
+ABS_TOLERANCES = {"module3_forecast.prophet_interval_coverage": 0.034}
 
 # Every number shown in the README Results table and the ADRs, as a template over results.json.
 CLAIMS = {
