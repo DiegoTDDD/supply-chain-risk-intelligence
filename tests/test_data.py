@@ -78,3 +78,27 @@ def test_record_merges_modules_and_writes_plain_numbers(tmp_path):
     results.record("module2", path, c_index=0.69)
     results.record("module1", path, ate=2.0)
     assert json.loads(path.read_text()) == {"module1": {"ate": 2.0}, "module2": {"c_index": 0.69}}
+
+
+def test_check_results_tolerances():
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "check_results.py"
+    spec = importlib.util.spec_from_file_location("check_results", path)
+    check = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check)
+    committed = {
+        "module1_causal": {"ate_days": 1.99, "max_abs_smd_after": 0.03},
+        "module3_forecast": {"prophet_interval_coverage": 0.9333},
+    }
+    close = {
+        "module1_causal": {"ate_days": 1.995, "max_abs_smd_after": 0.08},
+        "module3_forecast": {"prophet_interval_coverage": 0.9667},
+    }
+    assert check.compare(committed, close) == []
+    far = {
+        "module1_causal": {"ate_days": 2.2, "max_abs_smd_after": 0.12},
+        "module3_forecast": {"prophet_interval_coverage": 0.8667},
+    }
+    assert len(check.compare(committed, far)) == 3

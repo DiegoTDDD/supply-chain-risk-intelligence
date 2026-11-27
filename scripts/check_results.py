@@ -19,6 +19,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "reports" / "results.json"
 REL_TOL, ABS_TOL = 0.02, 0.002
+# Diagnostics with a target are checked against the target, not the committed value: greedy
+# matching breaks floating-point ties differently across machines, which moves the largest
+# |SMD| in the third decimal while every level stays far below 0.1.
+CEILINGS = {"module1_causal.max_abs_smd_after": 0.1}
+# Coverage over 30 test days moves in steps of 1/30.
+ABS_TOLERANCES = {"module3_forecast.prophet_interval_coverage": 1 / 30 + 1e-9}
 
 # Every number shown in the README Results table and the ADRs, as a template over results.json.
 CLAIMS = {
@@ -27,7 +33,7 @@ CLAIMS = {
         "**{m1[ate_days]:.2f} days later**",
         "(95% CI {m1[ate_ci_low]:.2f} to {m1[ate_ci_high]:.2f})",
         "{m1[matched_pairs]:,} matched pairs",
-        "largest \\|SMD\\| {m1[max_abs_smd_after]:.2f} across {m1[covariate_levels]} covariate levels",
+        "all {m1[covariate_levels]} covariate levels balanced to \\|SMD\\| < 0.1",
         "C-index {m2[c_index]:.2f}",
         "at most {m2[max_hazard_ratio_change_between_halves_pct]:.1f}%",
         "**{m3[prophet_improvement_vs_naive_pct]:.0f}% lower error**",
@@ -80,10 +86,16 @@ def compare(committed: dict, fresh: dict) -> list[str]:
     failures = []
     for module, metrics in committed.items():
         for name, value in metrics.items():
+            key = f"{module}.{name}"
             new = fresh.get(module, {}).get(name)
             if new is None:
-                failures.append(f"{module}.{name}: missing from the fresh run")
-            elif not math.isclose(value, new, rel_tol=REL_TOL, abs_tol=ABS_TOL):
+                failures.append(f"{key}: missing from the fresh run")
+            elif key in CEILINGS:
+                if new >= CEILINGS[key]:
+                    failures.append(f"{key}: fresh run {new} is not below {CEILINGS[key]}")
+            elif not math.isclose(
+                value, new, rel_tol=REL_TOL, abs_tol=ABS_TOLERANCES.get(key, ABS_TOL)
+            ):
                 failures.append(f"{module}.{name}: committed {value}, fresh run {new}")
     return failures
 

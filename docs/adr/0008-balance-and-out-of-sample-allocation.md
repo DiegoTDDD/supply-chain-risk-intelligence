@@ -12,5 +12,5 @@ Two gaps in the analysis itself:
 - Notebook 05 draws its pool from the latest 20% of orders only, the period the risk model never saw.
 
 ## Consequences
-- Largest |SMD| after matching: 0.03 across 78 covariate levels. The causal estimate (1.99 days) is unchanged.
+- Largest |SMD| after matching: 0.03 to 0.04 across 78 covariate levels, depending on the machine (greedy matching breaks floating-point ties differently), always far below 0.1. CI checks it against the 0.1 target rather than the committed value. The causal estimate (1.99 days) is unchanged.
 - The saving on out-of-sample scores is 0.85% (previously 1.01% on mostly in-sample scores). The smaller, honest figure is the one published.

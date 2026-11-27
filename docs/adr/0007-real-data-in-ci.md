@@ -11,7 +11,7 @@ The same dataset is published by its authors on Mendeley Data (doi:10.17632/8gx2
 - `python -m src.download_data` downloads it from Mendeley Data to a temporary name, checks the SHA-256 and only then renames it. A wrong checksum leaves no file behind.
 - `load_raw` validates a written data contract (columns, nulls, shipping modes, each mode's fixed promise, shipping-day range, late flag consistent with delivery status, date format) and raises with every violation listed. All notebooks load through it.
 - Each notebook ends by recording its headline metrics in `reports/results.json` (`src/results.py`). The README, the ADRs and the dashboard take their numbers from that file; `scripts/check_results.py` asserts each README and ADR claim as a template over it.
-- `notebooks.yml` caches the dataset by checksum, runs the notebooks writing a fresh results file, and compares it with the committed one: 2% relative tolerance (0.002 absolute near zero), because Prophet's optimizer can move in the last digits across machines.
+- `notebooks.yml` caches the dataset by checksum, runs the notebooks writing a fresh results file, and compares it with the committed one: 2% relative tolerance (0.002 absolute near zero), because Prophet's optimizer can move in the last digits across machines. Prophet's interval is drawn from random samples, so the notebook seeds it; its 30-day coverage may still move by one day (1/30). The largest |SMD| is checked against its 0.1 target.
 
 ## Consequences
 - A library upgrade or a code change that moves a number fails CI with the metric, the committed value and the new one; the fix is to re-run the notebooks and commit the new results with the README.
