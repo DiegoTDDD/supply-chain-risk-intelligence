@@ -30,7 +30,7 @@ treats it that way, through five connected modules:
 
 | # | Module | Question answered | Core method |
 |---|--------|--------------------|-------------|
-| 1 | Causal Diagnosis | **Why** does it delay? | Propensity Score Matching, Difference-in-Differences |
+| 1 | Causal Diagnosis | **Why** does it delay? | Propensity Score Matching, bootstrap confidence interval, covariate balance |
 | 2 | Survival Analysis | **When** does it delay? | Kaplan-Meier, Cox Proportional Hazards |
 | 3 | Demand Forecasting | **How much** is coming? | STL decomposition, SARIMA, Prophet |
 | 4 | Delay Risk Classification | **Who** is at risk, and why? | XGBoost, SHAP, calibration |
@@ -59,7 +59,7 @@ It lands in `data/raw/DataCoSupplyChainDataset.csv`. `src/data_loader.load_raw` 
 supply-chain-risk-intelligence/
 ├── data/
 │   ├── raw/                  # Original dataset (not versioned)
-│   └── processed/            # Cleaned, feature-engineered parquet files
+│   └── processed/            # cache written by data_loader.load_dataco (not versioned)
 ├── notebooks/
 │   ├── 01_causal_delay_diagnosis.ipynb
 │   ├── 02_survival_analysis.ipynb
@@ -153,6 +153,7 @@ restated inside each notebook's conclusion section. In addition:
 
 - **Tests** (`tests.yml`) run `ruff` (type hints required in `src/`), the 29 unit tests and the README claims check on every push and pull request.
 - **Results on real data** (`notebooks.yml`) downloads the dataset (cached by checksum), validates it, runs all five notebooks with the pinned requirements and compares their fresh results with `reports/results.json` ([ADR 0007](docs/adr/0007-real-data-in-ci.md)). It runs when the notebooks, `src/`, the results or the requirements change, and monthly.
+- **Windows check** (`windows-check.yml`) runs the README's setup on Windows in Git Bash and PowerShell (virtual environment, dependencies, the main libraries load), every month and on demand.
 - **Security audit** (`security-audit.yml`) audits every `requirements*.txt` with `pip-audit` whenever dependencies change and every Monday. It fails only when a vulnerable package has a fixed version available.
 - **App health** (`app-health.yml`) opens the [live app](https://diego-supply-chain-risk.streamlit.app) in a real browser after each push and once a day (waking it if it was asleep) and fails if the app shows an error.
 
