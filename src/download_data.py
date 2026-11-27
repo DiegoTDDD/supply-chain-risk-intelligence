@@ -39,7 +39,8 @@ def download(out: Path = DEFAULT_OUT, url: str = URL, expected: str = SHA256) ->
     out.parent.mkdir(parents=True, exist_ok=True)
     part = out.with_name(out.name + ".part")
     # Mendeley answers 403 to urllib's default User-Agent.
-    request = urllib.request.Request(url, headers={"User-Agent": "supply-chain-risk-intelligence/1.2"})
+    headers = {"User-Agent": "supply-chain-risk-intelligence/1.2"}
+    request = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(request, timeout=120) as response, open(part, "wb") as f:
         while block := response.read(1 << 20):
             f.write(block)
