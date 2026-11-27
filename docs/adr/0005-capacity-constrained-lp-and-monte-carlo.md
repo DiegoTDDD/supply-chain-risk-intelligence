@@ -11,5 +11,5 @@ The risk model gives each order a delay probability under each mode. Choosing a 
 - A Monte Carlo simulation (10,000 runs) of which orders actually end up late gives a cost distribution instead of a single number. The SLA penalty is varied ±20% as a sensitivity check.
 
 ## Consequences
-- On a 4,000-order sample the optimized allocation saves 1.01% of expected cost against the historical one, under the same capacity.
+- On 4,000 test-period orders (out-of-sample risk scores, [ADR 0008](0008-balance-and-out-of-sample-allocation.md)) the optimized allocation saves 0.85% of expected cost against the historical one, under the same capacity.
 - The freight costs and penalty are assumptions, stated in the notebook. Real rates would change the size of the saving, not the method.

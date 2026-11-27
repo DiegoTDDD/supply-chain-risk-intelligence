@@ -67,3 +67,23 @@ def average_treatment_effect(df: pd.DataFrame, treatment_col: str, outcome_col: 
 
     ci_low, ci_high = np.percentile(boot_ates, [2.5, 97.5])
     return {"ate": ate, "ci_low": ci_low, "ci_high": ci_high}
+
+
+def balance_table(
+    before: pd.DataFrame, after: pd.DataFrame, treatment_col: str, covariates: list
+) -> pd.DataFrame:
+    """SMD of every covariate level (one column per category) before and after matching."""
+    levels_before = pd.get_dummies(before[covariates], dtype=float)
+    levels_after = pd.get_dummies(after[covariates], dtype=float).reindex(
+        columns=levels_before.columns, fill_value=0.0
+    )
+    rows = {}
+    for column in levels_before.columns:
+        b = levels_before.assign(_t=before[treatment_col].to_numpy())
+        a = levels_after.assign(_t=after[treatment_col].to_numpy())
+        rows[column] = {
+            "smd_before": standardized_mean_difference(b, "_t", column),
+            "smd_after": standardized_mean_difference(a, "_t", column),
+        }
+    table = pd.DataFrame(rows).T
+    return table.reindex(table["smd_after"].abs().sort_values(ascending=False).index)

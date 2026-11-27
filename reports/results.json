@@ -1,0 +1,46 @@
+{
+  "module1_causal": {
+    "ate_ci_high": 2.010455,
+    "ate_ci_low": 1.968678,
+    "ate_days": 1.989919,
+    "covariate_levels": 78,
+    "matched_pairs": 35216,
+    "max_abs_smd_after": 0.029665,
+    "naive_gap_days": 1.994921,
+    "orders": 180519,
+    "second_class_orders": 35216,
+    "standard_class_orders": 107752
+  },
+  "module2_survival": {
+    "c_index": 0.689,
+    "logrank_p_second_vs_standard": 0.409107,
+    "max_hazard_ratio_change_between_halves_pct": 1.5,
+    "pct_unshipped_after_3_days": 47.3
+  },
+  "module3_forecast": {
+    "naive_mape": 8.904996,
+    "prophet_improvement_vs_naive_pct": 33.297854,
+    "prophet_interval_coverage": 0.933333,
+    "prophet_mape": 5.939824,
+    "sarima_mape": 5.998736,
+    "test_days": 30
+  },
+  "module4_risk": {
+    "auc_pr": 0.790461,
+    "auc_roc": 0.727012,
+    "brier_score": 0.197827,
+    "late_share": 0.548291,
+    "precision_top_10pct": 0.944321,
+    "test_orders": 36104,
+    "train_orders": 144415
+  },
+  "module5_optimization": {
+    "historical_cost": 61780.15625,
+    "monte_carlo_p5": 60283.0,
+    "monte_carlo_p95": 62223.0,
+    "optimized_cost": 61253.078076,
+    "pool_orders": 4000,
+    "saving_pct": 0.853151,
+    "standard_capacity": 2979
+  }
+}

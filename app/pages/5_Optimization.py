@@ -1,6 +1,9 @@
 from pathlib import Path
 
 import streamlit as st
+from published import load
+
+m5 = load()["module5_optimization"]
 
 FIG_DIR = Path(__file__).resolve().parents[2] / "reports" / "figures"
 
@@ -12,18 +15,22 @@ st.markdown("""
 how should orders be allocated between Second Class and Standard Class to minimize total
 expected cost?
 
-Every order was re-scored under **both** candidate shipping modes using Module 4's classifier
+The pool is 4,000 orders from the test period, which the risk model never saw. Every order was
+re-scored under **both** candidate shipping modes using Module 4's classifier
 (counterfactual risk scoring), then optimized under a capacity constraint matching the
 historical Standard Class share — without that constraint, the optimizer would trivially
 assign everyone to the cheaper mode, which is not operationally realistic.
 """)
 
 col1, col2, col3 = st.columns(3)
-col1.metric("Historical cost", "$61,525")
-col2.metric("Optimized cost", "$60,905")
-col3.metric("Savings", "1.01%", help="Under the same capacity constraint")
+col1.metric("Historical cost", f"${m5['historical_cost']:,.0f}")
+col2.metric("Optimized cost", f"${m5['optimized_cost']:,.0f}")
+col3.metric("Savings", f"{m5['saving_pct']:.2f}%", help="Under the same capacity constraint")
 
-st.image(str(FIG_DIR / "module5_monte_carlo.png"), caption="Monte Carlo cost distribution — optimized allocation")
+st.image(
+    str(FIG_DIR / "module5_monte_carlo.png"),
+    caption="Monte Carlo cost distribution — optimized allocation",
+)
 
 st.markdown("""
 ### Reading the result

@@ -1,6 +1,6 @@
 # 0006. CI runs every notebook on a synthetic file with the DataCo schema
 
-**Status:** Accepted
+**Status:** Superseded by [ADR 0007](0007-real-data-in-ci.md)
 
 ## Context
 The analysis lives in five notebooks. Notebooks that nobody re-runs rot: a library upgrade or an edit to `src/` can break them without anyone noticing. The DataCo dataset needs a Kaggle login, so CI cannot download it.

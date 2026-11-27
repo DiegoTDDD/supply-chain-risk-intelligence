@@ -1,6 +1,9 @@
 from pathlib import Path
 
 import streamlit as st
+from published import load
+
+m1 = load()["module1_causal"]
 
 FIG_DIR = Path(__file__).resolve().parents[2] / "reports" / "figures"
 
@@ -20,17 +23,34 @@ promise as the outcome.
 """)
 
 col1, col2, col3 = st.columns(3)
-col1.metric("Naive (unadjusted) gap", "1.99 days")
-col2.metric("Matched ATE (PSM)", "1.99 days", help="95% CI: [1.97, 2.01]")
-col3.metric("SMD post-matching", "< 0.03", help="Balance target: < 0.1")
+col1.metric("Naive (unadjusted) gap", f"{m1['naive_gap_days']:.2f} days")
+col2.metric(
+    "Matched ATE (PSM)",
+    f"{m1['ate_days']:.2f} days",
+    help=f"95% CI: [{m1['ate_ci_low']:.2f}, {m1['ate_ci_high']:.2f}]",
+)
+col3.metric(
+    "Largest |SMD| after matching",
+    f"{m1['max_abs_smd_after']:.3f}",
+    help=f"Across all {m1['covariate_levels']} covariate levels; target < 0.1",
+)
 
-st.image(str(FIG_DIR / "module1_naive_delay_boxplot.png"), caption="Delay days by shipping mode (unadjusted)")
-st.image(str(FIG_DIR / "module1_propensity_overlap.png"), caption="Propensity score overlap between treatment and control")
-st.image(str(FIG_DIR / "module1_ate_comparison.png"), caption="Effect of Second Class vs Standard Class on delivery delay")
+st.image(
+    str(FIG_DIR / "module1_naive_delay_boxplot.png"),
+    caption="Delay days by shipping mode (unadjusted)",
+)
+st.image(
+    str(FIG_DIR / "module1_propensity_overlap.png"),
+    caption="Propensity score overlap between treatment and control",
+)
+st.image(
+    str(FIG_DIR / "module1_ate_comparison.png"),
+    caption="Effect of Second Class vs Standard Class on delivery delay",
+)
 
-st.markdown("""
+st.markdown(f"""
 ### Reading the result
-The ATE barely moves after matching — from 1.995 to 1.99 days — even though the propensity
+The ATE barely moves after matching — from {m1["naive_gap_days"]:.3f} to {m1["ate_days"]:.3f} days — even though the propensity
 score range is narrow (0.12–0.35), meaning region, category, segment, month, and order value
 explain very little of the mode assignment. That stability is itself informative: the delay gap
 is a **structural property of the shipping mode**, not a confound of who orders what, from where.

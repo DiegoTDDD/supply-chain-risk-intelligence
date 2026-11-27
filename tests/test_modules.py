@@ -205,3 +205,14 @@ def test_sample_dataset_has_every_column_the_notebooks_use():
     assert (df["Late_delivery_risk"] == (df["Days for shipping (real)"]
                                          > df["Days for shipment (scheduled)"])).all()
     assert df.groupby("Shipping Mode")["Days for shipment (scheduled)"].nunique().eq(1).all()
+
+
+def test_balance_table_covers_every_level_and_shows_matching_balanced_them(confounded):
+    from causal import balance_table, estimate_propensity_scores, nearest_neighbor_match
+
+    df = confounded.copy()
+    df["propensity_score"] = estimate_propensity_scores(df, "treatment", ["region"])
+    matched = nearest_neighbor_match(df, "treatment", caliper=0.01)
+    table = balance_table(df, matched, "treatment", ["region"])
+    assert set(table.index) == {f"region_{r}" for r in df["region"].unique()}
+    assert table["smd_before"].abs().max() > 0.1 > table["smd_after"].abs().max()

@@ -1,6 +1,9 @@
 from pathlib import Path
 
 import streamlit as st
+from published import load
+
+m4 = load()["module4_risk"]
 
 FIG_DIR = Path(__file__).resolve().parents[2] / "reports" / "figures"
 
@@ -17,13 +20,23 @@ against reintroducing it.
 """)
 
 col1, col2, col3 = st.columns(3)
-col1.metric("AUC-ROC (XGBoost)", "0.725")
-col2.metric("Precision @ top 10% risk", "94.8%", help="Calibrated model")
-col3.metric("Brier score (calibrated)", "0.1978")
+col1.metric("AUC-ROC (calibrated XGBoost)", f"{m4['auc_roc']:.3f}")
+col2.metric(
+    "Precision @ top 10% risk",
+    f"{m4['precision_top_10pct']:.1%}",
+    help="Calibrated model, test period",
+)
+col3.metric("Brier score (calibrated)", f"{m4['brier_score']:.4f}")
 
 st.image(str(FIG_DIR / "module4_shap_summary.png"), caption="SHAP global feature importance")
-st.image(str(FIG_DIR / "module4_calibration.png"), caption="Calibration curves — uncalibrated vs isotonic")
-st.image(str(FIG_DIR / "module4_shap_local_example.png"), caption="Local SHAP explanation — a single high-risk order")
+st.image(
+    str(FIG_DIR / "module4_calibration.png"),
+    caption="Calibration curves — uncalibrated vs isotonic",
+)
+st.image(
+    str(FIG_DIR / "module4_shap_local_example.png"),
+    caption="Local SHAP explanation — a single high-risk order",
+)
 
 st.markdown("""
 ### Reading the result

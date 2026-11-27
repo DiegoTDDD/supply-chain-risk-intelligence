@@ -1,17 +1,17 @@
-name: Notebooks
+name: Results on real data
 
-# Runs the five notebooks from top to bottom with the pinned requirements.txt.
-# The DataCo dataset needs a Kaggle login, so CI cannot download it: the notebooks
-# run on a synthetic file with the same columns (tests/make_sample_dataco.py).
-# This proves the code runs end to end; the numbers in the README come from the
-# real dataset. Runs when a notebook, src/ or the requirements change, and monthly.
+# Downloads the real DataCo dataset (Mendeley Data, CC BY 4.0, checksum-pinned), validates it
+# against the data contract, runs the five notebooks with the pinned requirements, and fails if
+# any headline metric differs from the committed reports/results.json (ADR 0007).
+# Runs when a notebook, src/, the results or the requirements change, and monthly.
 on:
   push:
     paths:
       - "notebooks/**"
       - "src/**"
       - "requirements.txt"
-      - "tests/make_sample_dataco.py"
+      - "reports/results.json"
+      - "scripts/check_results.py"
       - ".github/workflows/notebooks.yml"
   schedule:
     - cron: "41 6 3 * *"
@@ -24,7 +24,7 @@ permissions:
 jobs:
   execute:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -41,26 +41,44 @@ jobs:
           pip install -r requirements.txt
           pip check
 
-      - name: Write the synthetic DataCo-shaped dataset
-        run: python tests/make_sample_dataco.py
+      - name: Cache the dataset (keyed by its checksum)
+        uses: actions/cache@v4
+        with:
+          path: data/raw/DataCoSupplyChainDataset.csv
+          key: dataco-fa6d022ed437155e1a2f0378710602848703c8a7f203f7ff5d77805bf8480aa6
 
-      - name: Execute every notebook
+      - name: Download and verify the dataset
+        run: python -m src.download_data
+
+      - name: Validate the data contract
+        run: python -c "import sys; sys.path.insert(0, 'src'); from data_loader import load_raw; print(load_raw().shape)"
+
+      - name: Execute every notebook on the real data
+        env:
+          SUPPLY_CHAIN_RESULTS: ${{ github.workspace }}/fresh-results.json
         run: |
           mkdir -p executed
           for nb in notebooks/0*.ipynb; do
             echo "::group::$nb"
             jupyter nbconvert --to notebook --execute \
-              --ExecutePreprocessor.timeout=900 --ExecutePreprocessor.kernel_name=python3 \
+              --ExecutePreprocessor.timeout=1800 --ExecutePreprocessor.kernel_name=python3 \
               --output-dir executed "$nb"
             echo "::endgroup::"
           done
 
-      - name: Upload the executed notebooks
+      - name: Fresh results match reports/results.json
+        run: |
+          cat fresh-results.json
+          python scripts/check_results.py --fresh fresh-results.json
+
+      - name: Upload the executed notebooks and fresh results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: executed-notebooks
-          path: executed/
+          path: |
+            executed/
+            fresh-results.json
 
       - name: Keep the monthly schedule enabled
         if: ${{ always() && github.event_name == 'schedule' }}

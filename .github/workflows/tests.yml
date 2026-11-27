@@ -31,3 +31,6 @@ jobs:
 
       - name: Run unit tests
         run: pytest
+
+      - name: README and ADR numbers match reports/results.json
+        run: python scripts/check_results.py

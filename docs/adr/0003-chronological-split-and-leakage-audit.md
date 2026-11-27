@@ -11,5 +11,5 @@ The goal is to score delay risk when an order is created. Several columns only e
 - Compare logistic regression and XGBoost. Calibrate XGBoost with isotonic regression, and evaluate AUC, PR-AUC, Brier score and precision in the top 10%.
 
 ## Consequences
-- Precision among the top 10% riskiest orders is 94.8% (calibrated), with AUC 0.73. Most of the signal comes from the shipping mode, which is known at order time.
+- Precision among the top 10% riskiest orders is 94.4% (calibrated), with AUC 0.73. Most of the signal comes from the shipping mode, which is known at order time.
 - The savings estimate (top 10% intervention) is an upper bound: it assumes every intervention prevents the delay.
