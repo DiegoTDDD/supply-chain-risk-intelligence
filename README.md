@@ -155,7 +155,7 @@ restated inside each notebook's conclusion section. In addition:
 - **Results on real data** (`notebooks.yml`) downloads the dataset (cached by checksum), validates it, runs all five notebooks with the pinned requirements and compares their fresh results with `reports/results.json` ([ADR 0007](docs/adr/0007-real-data-in-ci.md)). It runs when the notebooks, `src/`, the results or the requirements change, and monthly.
 - **Windows check** (`windows-check.yml`) runs the README's setup on Windows in Git Bash and PowerShell (virtual environment, dependencies, the main libraries load), every month and on demand.
 - **Security audit** (`security-audit.yml`) audits every `requirements*.txt` with `pip-audit` whenever dependencies change and every Monday. It fails only when a vulnerable package has a fixed version available.
-- **App health** (`app-health.yml`) opens the [live app](https://diego-supply-chain-risk.streamlit.app) in a real browser after each push and every 4 hours (waking it if it was asleep, so a visitor never meets the sleep screen Streamlit shows after 12 hours without a visit) and fails if the app shows an error.
+- **App health** (`app-health.yml`) opens the [live app](https://diego-supply-chain-risk.streamlit.app) in a real browser after each push and every hour (waking it if it was asleep, so a visitor never meets the sleep screen Streamlit shows after 12 hours without a visit) and fails if the app shows an error.
 
 ## Author
 
