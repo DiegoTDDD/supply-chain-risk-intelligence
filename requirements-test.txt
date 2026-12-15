@@ -7,3 +7,4 @@ statsmodels==0.15.0
 lifelines==0.30.3
 pulp==3.3.2
 pyarrow==26.0.0
+mypy==2.3.1
