@@ -12,6 +12,14 @@ testpaths = ["tests"]
 addopts = "-ra"
 filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]
 
+[tool.coverage.run]
+source = ["."]
+branch = true
+omit = ["tests/*", "*/tests/*", ".github/*", "scripts/*", "app/*"]
+
+[tool.coverage.report]
+skip_covered = true
+
 [tool.mypy]
 python_version = "3.11"
 files = ["app", "scripts", "src"]

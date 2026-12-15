@@ -8,3 +8,4 @@ lifelines==0.30.3
 pulp==3.3.2
 pyarrow==26.0.0
 mypy==2.3.1
+pytest-cov==7.1.0
