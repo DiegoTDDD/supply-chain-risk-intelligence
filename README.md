@@ -10,7 +10,7 @@
 
 Every number below is reproduced: CI downloads the dataset (checksum-pinned), validates it against a data contract, re-runs the five notebooks and fails if any published number differs from what they produce ([ADR 0007](docs/adr/0007-real-data-in-ci.md)).
 
-**🔗 Live dashboard: [diego-supply-chain-risk.streamlit.app](https://diego-supply-chain-risk.streamlit.app)** · **Design decisions: [`docs/adr/`](docs/adr/README.md)**
+**Live dashboard: [diego-supply-chain-risk.streamlit.app](https://diego-supply-chain-risk.streamlit.app)** · **Design decisions: [`docs/adr/`](docs/adr/README.md)**
 
 ## Results
 
