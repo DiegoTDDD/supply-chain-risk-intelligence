@@ -137,7 +137,7 @@ pip install -r requirements-test.txt
 pytest
 ```
 
-29 tests cover every function in `src/` on data with known answers. For example, matching must recover a planted +2-day effect that the naive comparison overstates and balance every covariate level, the LP must respect capacity, the Monte Carlo mean must equal its expectation, a download with the wrong checksum must leave no file behind, and each kind of broken input file must stop the analysis with its violation named.
+36 tests cover every function in `src/` on data with known answers. For example, matching must recover a planted +2-day effect that the naive comparison overstates and balance every covariate level, the LP must respect capacity, the Monte Carlo mean must equal its expectation, a download with the wrong checksum must leave no file behind, and each kind of broken input file must stop the analysis with its violation named.
 
 ## Limitations
 
@@ -151,7 +151,7 @@ restated inside each notebook's conclusion section. In addition:
 
 ## Automated checks
 
-- **Tests** (`tests.yml`) run `ruff` (type hints required in `src/`), the 29 unit tests and the README claims check on every push and pull request.
+- **Tests** (`tests.yml`) run `ruff` (type hints required in `src/`), the 36 unit tests and the README claims check on every push and pull request.
 - **Results on real data** (`notebooks.yml`) downloads the dataset (cached by checksum), validates it, runs all five notebooks with the pinned requirements and compares their fresh results with `reports/results.json` ([ADR 0007](docs/adr/0007-real-data-in-ci.md)). It runs when the notebooks, `src/`, the results or the requirements change, and monthly.
 - **Windows check** (`windows-check.yml`) runs the README's setup on Windows in Git Bash and PowerShell (virtual environment, dependencies, the main libraries load), every month and on demand.
 - **Security audit** (`security-audit.yml`) audits every `requirements*.txt` with `pip-audit` whenever dependencies change and every Monday. It fails only when a vulnerable package has a fixed version available.
